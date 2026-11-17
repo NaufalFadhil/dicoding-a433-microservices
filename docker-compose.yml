@@ -1,21 +1,29 @@
 version: "3.7"
 
+# Mengatur nama project agar tidak bentrok dengan project lain
 name: item-app
 
 services:
+  # Configurasi service untuk aplikasi item-app
   item-app:
+    # Menggunakan image yang telah dibuat sebelumnya
     image: naufalfadhil/item-app:v1
+    # Mengatur port mapping dari host ke container
     ports:
       - "80:8080"
+    # Menngatur dependensi agar service item-app menunggu service item-db siap terlebih dahulu
     depends_on:
       - item-db
-    restart: always
+    restart: always # Mengatur agar service selalu restart
   
+  # Configurasi service untuk database MongoDB
   item-db:
-    image: mongo:3
+    image: mongo:3 # Menggunakan image MongoDB versi 3
     volumes:
-      - app-db:/data/db
-    restart: always
+      - app-db:/data/db # Menyimpan data MongoDB di volume bernama app-db
+    restart: always # Mengatur agar service selalu restart
 
+# Mendefinisikan volume untuk menyimpan data MongoDB
 volumes:
+  # Volume untuk menyimpan data MongoDB
   app-db:
