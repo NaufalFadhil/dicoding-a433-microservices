@@ -1,0 +1,15 @@
+# Kubernetes Manifest untuk Service frontend Karsa Jobs (Vue.js)
+apiVersion: v1
+kind: Service
+metadata:
+  name: karsajobs-ui-tier
+  labels:
+    app: karsajobs-ui-microservices
+spec:
+  selector:
+    app: karsajobs-ui-microservices
+    tier: frontend # label frontend untuk membedakan dengan Pod backend (karsajobs)
+  ports:
+  - port: 80
+    targetPort: 8000 # port container tempat Vue.js dev server benar-benar listen
+  type: NodePort # NodePort agar bisa diakses dari luar cluster via <node-ip>:<nodePort>

@@ -1,0 +1,47 @@
+# Kubernetes Manifest untuk Deployment backend Karsa Jobs (Go)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karsajobs-tier
+  labels:
+    app: karsajobs-microservices
+spec:
+  replicas: 1 # jumlah Pod yang dijalankan
+  selector:
+    matchLabels:
+      app: karsajobs-microservices # Deployment mengelola Pod dengan label ini
+      tier: backend # label tambahan untuk membedakan dengan Pod frontend (karsajobs-ui)
+  template:
+    metadata:
+      labels:
+        app: karsajobs-microservices
+        tier: backend # label backend untuk membedakan dengan Pod frontend (karsajobs-ui)
+    spec:
+      containers:
+      - name: karsajobs
+        image: naufalfadhil/karsajobs:latest # image hasil build_push_image_karsajobs.sh
+        imagePullPolicy: IfNotPresent # menggunkan image lokal bila sudah ada (memudahkan tes di minikube)
+        resources:
+          requests:
+            memory: "128Mi" # 128Mi = 128 MB RAM
+            cpu: "500m" # 500m = 0.5 CPU core
+          limits:
+            memory: "128Mi" # 128Mi = 128 MB RAM
+            cpu: "500m" # 500m = 0.5 CPU core
+        ports:
+        - containerPort: 8080 # APP_PORT
+        env:
+        - name: APP_PORT
+          value: "8080"
+        - name: MONGO_HOST
+          value: mongo-tier # nama Service MongoDB (lihat kubernetes/mongodb/mongo-service.yml)
+        - name: MONGO_USER
+          valueFrom:
+            secretKeyRef:
+              name: mongo-secret
+              key: MONGO_ROOT_USERNAME # diambil dari Secret MongoDB
+        - name: MONGO_PASS
+          valueFrom:
+            secretKeyRef:
+              name: mongo-secret
+              key: MONGO_ROOT_PASSWORD # diambil dari Secret MongoDB

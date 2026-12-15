@@ -1,0 +1,27 @@
+# Kubernetes Manifest untuk Deployment frontend Karsa Jobs (Vue.js)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karsajobs-ui-tier
+  labels:
+    app: karsajobs-ui-microservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: karsajobs-ui-microservices # Deployment mengelola Pod dengan label ini
+      tier: frontend # label tambahan untuk membedakan dengan Pod backend (karsajobs)
+  template:
+    metadata:
+      labels:
+        app: karsajobs-ui-microservices # label untuk mengelola Pod yang dibuat oleh Deployment ini
+        tier: frontend # label frontend untuk membedakan dengan Pod backend (karsajobs)
+    spec:
+      containers:
+      - name: karsajobs-ui # nama container
+        image: naufalfadhil/karsajobs-ui:latest # image hasil build_push_image_karsajobs_ui.sh (GitHub Packages)
+        imagePullPolicy: IfNotPresent # menggunkan image lokal bila sudah ada (memudahkan tes di minikube)
+        # Catatan: VUE_APP_BACKEND sudah di-bake saat build image (lihat .env sebelum build),
+        # jadi nilainya harus sudah diisi Node IP & Node Port backend sebelum image di-build.
+        ports:
+        - containerPort: 8000 # VUE_APP_PORT

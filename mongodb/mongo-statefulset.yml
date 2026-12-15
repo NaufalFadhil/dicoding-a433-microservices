@@ -1,0 +1,49 @@
+# Kubernetes Manifest untuk StatefulSet MongoDB 
+# Berfungsi untuk menjalankan MongoDB dengan storage yang persistent
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongo-tier # nama StatefulSet
+  labels:
+    app: mongo
+spec:
+  serviceName: mongo-tier
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo
+  template:
+    metadata:
+      labels:
+        app: mongo
+    spec:
+      containers:
+      - name: mongo
+        image: mongo:6 # Menggunakan image resmi MongoDB versi 6
+        # --bind_ip_all agar MongoDB bisa diakses dari Pod lain (default mongod hanya bind ke localhost) (wajib untuk StatefulSet)
+        args: ["--config=/config/mongo.conf", "--bind_ip_all"]
+        ports:
+        - containerPort: 27017
+        env:
+        # Mongo membaca username/password dari file (bukan langsung dari env plaintext)
+        - name: MONGO_INITDB_ROOT_USERNAME_FILE
+          value: /etc/mongo-credentials/MONGO_ROOT_USERNAME
+        - name: MONGO_INITDB_ROOT_PASSWORD_FILE
+          value: /etc/mongo-credentials/MONGO_ROOT_PASSWORD
+        volumeMounts:
+        - name: mongo-data
+          mountPath: /data/db # lokasi data MongoDB disimpan (persistent)
+        - name: mongo-config
+          mountPath: /config # lokasi config data mongo.conf (ConfigMap)
+        - name: mongo-credentials
+          mountPath: /etc/mongo-credentials # username & password Secret
+      volumes:
+      - name: mongo-data
+        persistentVolumeClaim:
+          claimName: mongo-tier-pvc # kubernetes/mongodb/mongo-pv-pvc.yml
+      - name: mongo-config
+        configMap:
+          name: mongo-configmap # kubernetes/mongodb/mongo-configmap.yml
+      - name: mongo-credentials
+        secret:
+          secretName: mongo-secret # kubernetes/mongodb/mongo-secret.yml

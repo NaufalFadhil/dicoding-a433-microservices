@@ -1,0 +1,9 @@
+# Kubernetes Manifest yang berisi konfigurasi MongoDB (mongo.conf) yang akan dipakai oleh mongo-statefulset.yml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongo-configmap
+data:
+  mongo.conf: |
+    storage:
+      dbPath: /data/db

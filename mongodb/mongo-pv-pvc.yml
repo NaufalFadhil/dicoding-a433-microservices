@@ -1,0 +1,26 @@
+# Kubernetes Manifest untuk PersistentVolume (PV) MongoDB
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mongo-tier-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  hostPath:
+    path: /data/mongo-pv # lokasi penyimpanan di dalam node minikube
+---
+# Kubernetes Manifest untuk PersistentVolumeClaim (PVC) MongoDB
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-tier-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Gi

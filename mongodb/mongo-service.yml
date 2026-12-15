@@ -1,0 +1,14 @@
+# Kubernetes Manifest untuk Service MongoDB (headless)
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo-tier
+  labels:
+    app: mongo
+spec:
+  clusterIP: None # program untuk menentukan sabagai headless, agar setiap Pod StatefulSet punya DNS stabil sendiri
+  selector:
+    app: mongo
+  ports:
+  - port: 27017
+    targetPort: 27017

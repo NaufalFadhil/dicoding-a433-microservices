@@ -1,0 +1,15 @@
+# Kubernetes Manifest untuk Service backend Karsa Jobs (Go)
+apiVersion: v1
+kind: Service
+metadata:
+  name: karsajobs-tier
+  labels:
+    app: karsajobs-microservices
+spec:
+  selector:
+    app: karsajobs-microservices
+    tier: backend # label backend untuk membedakan dengan Pod frontend (karsajobs-ui)
+  ports:
+  - port: 80 # port Service Cluster
+    targetPort: 8080 # port container Go
+  type: NodePort # Akses dari luar cluster via <node-ip>:<nodePort>
