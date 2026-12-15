@@ -10,6 +10,6 @@ spec:
     app: karsajobs-microservices
     tier: backend # label backend untuk membedakan dengan Pod frontend (karsajobs-ui)
   ports:
-  - port: 80 # port Service Cluster
+  - port: 8080 # port Service Cluster
     targetPort: 8080 # port container Go
   type: NodePort # Akses dari luar cluster via <node-ip>:<nodePort>
