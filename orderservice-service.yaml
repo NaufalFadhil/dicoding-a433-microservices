@@ -1,0 +1,13 @@
+# Manifest file untuk membuat service Order Service di Kubernetes
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+  namespace: ecommerce
+spec:
+  selector:
+    app: order-service
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000

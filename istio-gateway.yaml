@@ -1,0 +1,38 @@
+# Manifest untuk membuat Istio Gateway dan VirtualService untuk order-service
+# Mendefinisikan entry point traffic dari luar cluster lewat Istio Ingress Gateway
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: ecommerce-gateway
+  namespace: ecommerce
+spec:
+  selector:
+    istio: ingressgateway # menggunakan Istio Ingress Gateway yang sudah ada
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*" # menerima traffic dari semua host
+---
+# Manifest untuk membuat VirtualService yang mengatur routing traffic yang masuk lewat Gateway
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: order-service-vs # nama VirtualService untuk order-service
+  namespace: ecommerce # namespace yang sama dengan Gateway
+spec:
+  hosts:
+    - "*" # menerima traffic dari semua host
+  gateways:
+    - ecommerce-gateway # berlaku untuk traffic yang lewat Gateway
+  http:
+    - match:
+        - uri:
+            exact: /order # hanya path /order yang di-route
+      route:
+        - destination:
+            host: order-service # menggunakan nama server Kubernetes untuk order-service
+            port:
+              number: 3000 # port yang digunakan oleh order-service di dalam cluster

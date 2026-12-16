@@ -1,0 +1,16 @@
+# Manifest file untuk membuat service RabbitMQ di Kubernetes
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq # nama service, digunakan pada AMQP_URL
+  namespace: ecommerce
+spec:
+  selector:
+    app: rabbitmq # mengarahkan traffic ke pod dengan label app=rabbitmq
+  ports:
+    - name: amqp
+      port: 5672 # port service RabbitMQ
+      targetPort: 5672
+    - name: management
+      port: 15672 # port RabbitMQ Management UI
+      targetPort: 15672

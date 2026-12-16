@@ -1,0 +1,14 @@
+# Manifest file untuk membuat service Shipping Service di Kubernetes
+# Service ini tidak perlu diakses dari luar, tapi tetap dibuat agar konsisten dan bisa di-debug lewat port-forward
+apiVersion: v1
+kind: Service
+metadata:
+  name: shipping-service
+  namespace: ecommerce
+spec:
+  selector:
+    app: shipping-service
+  ports:
+    - name: http
+      port: 3001
+      targetPort: 3001

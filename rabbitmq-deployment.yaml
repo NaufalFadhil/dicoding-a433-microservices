@@ -1,0 +1,29 @@
+# Manifest file untuk membuat deployment RabbitMQ di Kubernetes
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq # nama deployment
+  namespace: ecommerce # taruh di namespace ecommerce
+  labels:
+    app: rabbitmq
+spec:
+  replicas: 1 # menggunakan 1 pod
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+    spec:
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:3.11-management # image sesuai kriteria
+          ports:
+            - containerPort: 5672 # port service RabbitMQ
+            - containerPort: 15672 # port RabbitMQ Management UI
+          readinessProbe: # cek pod sebelum dinyatakan siap
+            tcpSocket:
+              port: 5672 # port service RabbitMQ
+            initialDelaySeconds: 10 # waktu tunggu sebelum cek pertama
+            periodSeconds: 5 # waktu tunggu antar cek
